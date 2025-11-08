@@ -26,7 +26,20 @@ if ! command -v docker-compose &> /dev/null && ! docker compose version &> /dev/
 fi
 
 echo "🏗️  Building and starting containers..."
-cd docker
+
+# Get the script directory to handle relative paths correctly
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+DOCKER_DIR="$PROJECT_ROOT/docker"
+
+# Check if docker directory exists
+if [ ! -d "$DOCKER_DIR" ]; then
+    echo "❌ Docker directory not found at: $DOCKER_DIR"
+    echo "Please run this script from the project root or ensure docker/ directory exists"
+    exit 1
+fi
+
+cd "$DOCKER_DIR"
 
 # Use docker-compose or docker compose based on availability
 if command -v docker-compose &> /dev/null; then
