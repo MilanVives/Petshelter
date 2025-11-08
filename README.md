@@ -91,12 +91,17 @@ pet-shelter-app/
 
 ### Using Docker Compose 🐳
 
-1. **Build and run all services:**
+1. **Test Docker setup (optional):**
+   ```bash
+   ./scripts/test-docker.sh
+   ```
+
+2. **Build and run all services:**
    ```bash
    ./scripts/start-docker-compose.sh
    ```
 
-2. **Access the application:**
+3. **Access the application:**
    - Frontend: http://localhost:3000
    - Backend API: http://localhost:5500
    - MongoDB: mongodb://admin:adminpass123@localhost:27017/petshelter
