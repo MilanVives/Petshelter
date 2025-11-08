@@ -21,5 +21,5 @@ data:
   PORT: "5500"
   FRONTEND_URL: "http://localhost:3000"
   
-  # Frontend Configuration
+  # Frontend Configuration  
   REACT_APP_API_URL: "/api"

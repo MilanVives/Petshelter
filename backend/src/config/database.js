@@ -10,6 +10,10 @@ const connectDB = async () => {
     // Get MongoDB URI from environment variables
     // Priority: MONGODB_URI > constructed URI from components
     let mongoURI = process.env.MONGODB_URI;
+    let connectionOptions = {
+      useNewUrlParser: true,
+      useUnifiedTopology: true,
+    };
     
     // If no direct URI provided, construct from components (useful for Kubernetes)
     if (!mongoURI) {
@@ -20,7 +24,13 @@ const connectDB = async () => {
       const database = process.env.MONGODB_DATABASE || 'petshelter';
       
       if (username && password) {
-        mongoURI = `mongodb://${username}:${password}@${host}:${port}/${database}`;
+        // For root users (like admin), authenticate against admin database
+        if (username === 'admin') {
+          mongoURI = `mongodb://${username}:${password}@${host}:${port}/${database}`;
+          connectionOptions.authSource = 'admin';
+        } else {
+          mongoURI = `mongodb://${username}:${password}@${host}:${port}/${database}`;
+        }
       } else {
         mongoURI = `mongodb://${host}:${port}/${database}`;
       }
@@ -29,10 +39,7 @@ const connectDB = async () => {
     console.log(`🔌 Connecting to MongoDB...`);
     console.log(`📍 Host: ${mongoURI.replace(/\/\/.*@/, '//***:***@')}`); // Hide credentials in logs
     
-    const conn = await mongoose.connect(mongoURI, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-    });
+    const conn = await mongoose.connect(mongoURI, connectionOptions);
     
     console.log(`✅ MongoDB Connected: ${conn.connection.host}`);
     

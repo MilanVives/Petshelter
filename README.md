@@ -186,6 +186,194 @@ This branch adds Kubernetes orchestration:
 - **Health Checks:** Readiness and liveness probes
 - **Namespaces:** Resource organization and isolation
 
+### 🚀 Quick Start with Minikube
+
+1. **Setup Minikube:**
+   ```bash
+   ./scripts/setup-minikube.sh
+   ```
+
+2. **Deploy the application:**
+   ```bash
+   ./scripts/deploy-k8s.sh
+   ```
+
+3. **Test the deployment:**
+   ```bash
+   ./scripts/test-deployment.sh
+   ```
+
+4. **Get access URLs:**
+   ```bash
+   ./scripts/minikube-access.sh
+   ```
+
+### 🌐 Access Methods
+
+#### Option 1: NodePort Access (Minikube)
+```bash
+# Frontend
+http://$(minikube ip):30080
+
+# Backend API
+http://$(minikube ip):30500
+```
+
+#### Option 2: Ingress Access
+```bash
+# Add to /etc/hosts
+echo "$(minikube ip) pet-shelter.local" | sudo tee -a /etc/hosts
+
+# Access via domain
+http://pet-shelter.local
+```
+
+#### Option 3: Port Forwarding
+```bash
+# Frontend (terminal 1)
+kubectl port-forward service/frontend-service 3000:80 -n pet-shelter
+
+# Backend (terminal 2)
+kubectl port-forward service/backend-service 5500:5500 -n pet-shelter
+
+# Access via localhost
+http://localhost:3000  # Frontend
+http://localhost:5500  # Backend API
+```
+
+### 🔧 Troubleshooting
+
+#### Frontend Can't Connect to Backend
+
+**Problem:** Frontend shows network errors when trying to fetch data.
+
+**Solutions:**
+
+1. **Check service status:**
+   ```bash
+   kubectl get pods -n pet-shelter
+   kubectl get services -n pet-shelter
+   ```
+
+2. **Verify backend health:**
+   ```bash
+   # Direct API test
+   curl http://$(minikube ip):30500/health
+   
+   # Via frontend proxy
+   curl http://$(minikube ip):30080/api/health
+   ```
+
+3. **Check logs:**
+   ```bash
+   # Backend logs
+   kubectl logs -l app=pet-shelter,component=backend -n pet-shelter --tail=50
+   
+   # Frontend logs
+   kubectl logs -l app=pet-shelter,component=frontend -n pet-shelter --tail=50
+   ```
+
+4. **Test internal connectivity:**
+   ```bash
+   # Get backend pod name
+   BACKEND_POD=$(kubectl get pods -l app=pet-shelter,component=backend -n pet-shelter -o jsonpath='{.items[0].metadata.name}')
+   
+   # Test from inside the cluster
+   kubectl exec -n pet-shelter $BACKEND_POD -- curl -s http://localhost:5500/health
+   ```
+
+#### MongoDB Connection Issues
+
+**Problem:** Backend can't connect to MongoDB.
+
+**Solutions:**
+
+1. **Check MongoDB status:**
+   ```bash
+   kubectl get pods -l app=pet-shelter,component=database -n pet-shelter
+   kubectl describe pods -l app=pet-shelter,component=database -n pet-shelter
+   ```
+
+2. **Check MongoDB logs:**
+   ```bash
+   kubectl logs -l app=pet-shelter,component=database -n pet-shelter --tail=100
+   ```
+
+3. **Test MongoDB connectivity:**
+   ```bash
+   MONGODB_POD=$(kubectl get pods -l app=pet-shelter,component=database -n pet-shelter -o jsonpath='{.items[0].metadata.name}')
+   kubectl exec -n pet-shelter $MONGODB_POD -- mongosh --eval "db.runCommand('ping')"
+   ```
+
+4. **Check secrets and config:**
+   ```bash
+   kubectl get configmap pet-shelter-config -n pet-shelter -o yaml
+   kubectl get secret pet-shelter-secrets -n pet-shelter -o yaml
+   ```
+
+#### Pod Startup Issues
+
+**Problem:** Pods are not starting or are in CrashLoopBackOff.
+
+**Solutions:**
+
+1. **Check pod events:**
+   ```bash
+   kubectl describe pods -n pet-shelter
+   ```
+
+2. **Check resource limits:**
+   ```bash
+   kubectl top pods -n pet-shelter
+   kubectl get nodes
+   ```
+
+3. **Restart deployment:**
+   ```bash
+   kubectl rollout restart deployment/backend-deployment -n pet-shelter
+   kubectl rollout restart deployment/frontend-deployment -n pet-shelter
+   ```
+
+#### Ingress Not Working
+
+**Problem:** Ingress domain doesn't resolve or return 404.
+
+**Solutions:**
+
+1. **Check ingress controller:**
+   ```bash
+   kubectl get pods -n ingress-nginx
+   kubectl get ingress -n pet-shelter
+   ```
+
+2. **Enable ingress addon (Minikube):**
+   ```bash
+   minikube addons enable ingress
+   ```
+
+3. **Update /etc/hosts:**
+   ```bash
+   echo "$(minikube ip) pet-shelter.local" | sudo tee -a /etc/hosts
+   ```
+
+4. **Test ingress paths:**
+   ```bash
+   curl -H "Host: pet-shelter.local" http://$(minikube ip)/
+   curl -H "Host: pet-shelter.local" http://$(minikube ip)/api/health
+   ```
+
+### 🧹 Cleanup
+
+To completely remove the deployment:
+
+```bash
+# Delete namespace (removes everything)
+kubectl delete namespace pet-shelter
+
+# Or delete individual resources
+kubectl delete -f k8s/
+```
+
 ## 🐳 Next Steps
 
 Ready to learn advanced package management?

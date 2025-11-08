@@ -75,4 +75,5 @@ spec:
   ports:
   - port: 80
     targetPort: 80
-  type: LoadBalancer  # Change to NodePort or Ingress as needed
+    nodePort: 30080
+  type: NodePort

@@ -36,6 +36,19 @@ else
     exit 1
 fi
 
+# Check if we're using minikube and enable ingress
+if kubectl config current-context | grep -q minikube; then
+    echo "🔧 Configuring Minikube..."
+    
+    # Enable ingress addon
+    echo "Enabling ingress addon..."
+    minikube addons enable ingress
+    
+    # Get minikube IP for reference
+    MINIKUBE_IP=$(minikube ip)
+    echo "Minikube IP: $MINIKUBE_IP"
+fi
+
 # Build backend image
 echo "Building backend image..."
 cd "$BASE_DIR/backend"
@@ -132,11 +145,9 @@ kubectl apply -f "$BASE_DIR/k8s/frontend-deployment.yaml"
 echo "Waiting for Frontend to be ready..."
 kubectl wait --for=condition=ready pod -l app=pet-shelter,component=frontend -n pet-shelter --timeout=300s
 
-# Optional: Apply Ingress
-if [ -f "$BASE_DIR/k8s/ingress.yaml" ]; then
-    echo "Applying Ingress..."
-    kubectl apply -f "$BASE_DIR/k8s/ingress.yaml"
-fi
+# Apply Ingress
+echo "Applying Ingress..."
+kubectl apply -f "$BASE_DIR/k8s/ingress.yaml"
 
 echo ""
 echo "✅ Deployment completed successfully!"
@@ -147,33 +158,48 @@ kubectl get pods -n pet-shelter
 echo ""
 kubectl get services -n pet-shelter
 echo ""
+kubectl get ingress -n pet-shelter
 
 # Get service URLs
 echo "🌐 Access URLs:"
 echo "==============="
 
-# Get NodePort or LoadBalancer info
-FRONTEND_SERVICE=$(kubectl get service frontend-service -n pet-shelter -o jsonpath='{.spec.type}')
-if [ "$FRONTEND_SERVICE" = "LoadBalancer" ]; then
-    FRONTEND_URL=$(kubectl get service frontend-service -n pet-shelter -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
-    if [ -z "$FRONTEND_URL" ]; then
-        echo "Frontend: Waiting for LoadBalancer IP... Use 'kubectl get services -n pet-shelter' to check"
+if kubectl config current-context | grep -q minikube; then
+    MINIKUBE_IP=$(minikube ip)
+    echo "Frontend (NodePort): http://$MINIKUBE_IP:30080"
+    echo "Backend API (NodePort): http://$MINIKUBE_IP:30500"
+    echo ""
+    echo "🔧 Alternative access methods:"
+    echo "Ingress (add to /etc/hosts): $MINIKUBE_IP pet-shelter.local"
+    echo "Then access: http://pet-shelter.local"
+    echo ""
+    echo "Port forwarding:"
+    echo "kubectl port-forward service/frontend-service 3000:80 -n pet-shelter"
+    echo "kubectl port-forward service/backend-service 5500:5500 -n pet-shelter"
+else
+    # Non-minikube cluster
+    FRONTEND_SERVICE=$(kubectl get service frontend-service -n pet-shelter -o jsonpath='{.spec.type}')
+    if [ "$FRONTEND_SERVICE" = "LoadBalancer" ]; then
+        FRONTEND_URL=$(kubectl get service frontend-service -n pet-shelter -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+        if [ -z "$FRONTEND_URL" ]; then
+            echo "Frontend: Waiting for LoadBalancer IP... Use 'kubectl get services -n pet-shelter' to check"
+        else
+            echo "Frontend: http://$FRONTEND_URL"
+        fi
+    elif [ "$FRONTEND_SERVICE" = "NodePort" ]; then
+        NODE_PORT=$(kubectl get service frontend-service -n pet-shelter -o jsonpath='{.spec.ports[0].nodePort}')
+        echo "Frontend: http://localhost:$NODE_PORT"
     else
-        echo "Frontend: http://$FRONTEND_URL"
+        echo "Frontend: Use port-forward - kubectl port-forward service/frontend-service 3000:80 -n pet-shelter"
     fi
-elif [ "$FRONTEND_SERVICE" = "NodePort" ]; then
-    NODE_PORT=$(kubectl get service frontend-service -n pet-shelter -o jsonpath='{.spec.ports[0].nodePort}')
-    echo "Frontend: http://localhost:$NODE_PORT"
-else
-    echo "Frontend: Use port-forward - kubectl port-forward service/frontend-service 3000:80 -n pet-shelter"
-fi
 
-BACKEND_SERVICE=$(kubectl get service backend-service -n pet-shelter -o jsonpath='{.spec.type}')
-if [ "$BACKEND_SERVICE" = "NodePort" ]; then
-    NODE_PORT=$(kubectl get service backend-service -n pet-shelter -o jsonpath='{.spec.ports[0].nodePort}')
-    echo "Backend API: http://localhost:$NODE_PORT"
-else
-    echo "Backend API: Use port-forward - kubectl port-forward service/backend-service 5500:5500 -n pet-shelter"
+    BACKEND_SERVICE=$(kubectl get service backend-service -n pet-shelter -o jsonpath='{.spec.type}')
+    if [ "$BACKEND_SERVICE" = "NodePort" ]; then
+        NODE_PORT=$(kubectl get service backend-service -n pet-shelter -o jsonpath='{.spec.ports[0].nodePort}')
+        echo "Backend API: http://localhost:$NODE_PORT"
+    else
+        echo "Backend API: Use port-forward - kubectl port-forward service/backend-service 5500:5500 -n pet-shelter"
+    fi
 fi
 
 echo ""
@@ -184,6 +210,7 @@ echo "• Each tier (database, backend, frontend) runs in separate pods"
 echo "• Configuration is managed through ConfigMaps and Secrets"
 echo "• Services provide internal networking between components"
 echo "• Health checks ensure pods are ready before routing traffic"
+echo "• Ingress provides external access with path-based routing"
 echo ""
 echo "🔧 Useful Commands:"
 echo "==================="
@@ -191,3 +218,4 @@ echo "• View logs: kubectl logs -f deployment/backend-deployment -n pet-shelte
 echo "• Scale backend: kubectl scale deployment backend-deployment --replicas=3 -n pet-shelter"
 echo "• Port forward: kubectl port-forward service/frontend-service 3000:80 -n pet-shelter"
 echo "• Delete deployment: kubectl delete namespace pet-shelter"
+echo "• Check ingress: kubectl get ingress -n pet-shelter"
