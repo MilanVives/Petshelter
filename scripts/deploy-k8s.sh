@@ -23,32 +23,46 @@ fi
 
 echo "📦 Building Docker images..."
 
+# Determine base directory - check if we're in scripts dir or project root
+if [ -d "backend" ] && [ -d "frontend" ]; then
+    # Running from project root
+    BASE_DIR="."
+elif [ -d "../backend" ] && [ -d "../frontend" ]; then
+    # Running from scripts directory
+    BASE_DIR=".."
+else
+    echo "❌ Cannot find backend and frontend directories"
+    echo "Please run this script from project root or scripts directory"
+    exit 1
+fi
+
 # Build backend image
 echo "Building backend image..."
-cd ../backend
+cd "$BASE_DIR/backend"
 docker build -t pet-shelter-backend:latest .
 
 # Build frontend image
 echo "Building frontend image..."
-cd ../frontend
+cd "$BASE_DIR/frontend"
 docker build -t pet-shelter-frontend:latest .
 
-cd ../scripts
+# Return to script directory
+cd "$BASE_DIR/scripts" 2>/dev/null || cd "$BASE_DIR"
 
 echo "🚀 Deploying to Kubernetes..."
 
 # Create namespace
 echo "Creating namespace..."
-kubectl apply -f ../k8s/namespace.yaml
+kubectl apply -f "$BASE_DIR/k8s/namespace.yaml"
 
 # Apply ConfigMap and Secrets
 echo "Applying configuration..."
-kubectl apply -f ../k8s/configmap.yaml
-kubectl apply -f ../k8s/secrets.yaml
+kubectl apply -f "$BASE_DIR/k8s/configmap.yaml"
+kubectl apply -f "$BASE_DIR/k8s/secrets.yaml"
 
 # Deploy MongoDB
 echo "Deploying MongoDB..."
-kubectl apply -f ../k8s/mongodb-deployment.yaml
+kubectl apply -f "$BASE_DIR/k8s/mongodb-deployment.yaml"
 
 # Wait for MongoDB to be ready
 echo "Waiting for MongoDB to be ready..."
@@ -56,7 +70,7 @@ kubectl wait --for=condition=ready pod -l component=database -n pet-shelter --ti
 
 # Deploy Backend
 echo "Deploying Backend..."
-kubectl apply -f ../k8s/backend-deployment.yaml
+kubectl apply -f "$BASE_DIR/k8s/backend-deployment.yaml"
 
 # Wait for Backend to be ready
 echo "Waiting for Backend to be ready..."
@@ -64,16 +78,16 @@ kubectl wait --for=condition=ready pod -l component=backend -n pet-shelter --tim
 
 # Deploy Frontend
 echo "Deploying Frontend..."
-kubectl apply -f ../k8s/frontend-deployment.yaml
+kubectl apply -f "$BASE_DIR/k8s/frontend-deployment.yaml"
 
 # Wait for Frontend to be ready
 echo "Waiting for Frontend to be ready..."
 kubectl wait --for=condition=ready pod -l component=frontend -n pet-shelter --timeout=300s
 
 # Optional: Apply Ingress
-if [ -f "../k8s/ingress.yaml" ]; then
+if [ -f "$BASE_DIR/k8s/ingress.yaml" ]; then
     echo "Applying Ingress..."
-    kubectl apply -f ../k8s/ingress.yaml
+    kubectl apply -f "$BASE_DIR/k8s/ingress.yaml"
 fi
 
 echo ""
