@@ -1,0 +1,13 @@
+# Kubernetes Namespace for Pet Shelter Application
+# Educational MERN Stack Project
+# Author: Milan Dima <milan.dima@vives.be>
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pet-shelter
+  labels:
+    app: pet-shelter
+    purpose: educational
+    author: milan-dima
+    university: vives-university-college

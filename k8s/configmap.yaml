@@ -1,0 +1,25 @@
+# ConfigMap for Pet Shelter Application
+# Educational MERN Stack Project
+# Author: Milan Dima <milan.dima@vives.be>
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pet-shelter-config
+  namespace: pet-shelter
+  labels:
+    app: pet-shelter
+    component: configuration
+data:
+  # MongoDB Configuration
+  MONGODB_HOST: "mongodb-service"
+  MONGODB_PORT: "27017"
+  MONGODB_DATABASE: "petshelter"
+  
+  # Backend Configuration
+  NODE_ENV: "production"
+  PORT: "5500"
+  FRONTEND_URL: "http://localhost:3000"
+  
+  # Frontend Configuration
+  REACT_APP_API_URL: "/api"

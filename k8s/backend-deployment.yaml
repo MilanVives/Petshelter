@@ -1,0 +1,113 @@
+# Backend Deployment and Service for Pet Shelter Application
+# Educational MERN Stack Project
+# Author: Milan Dima <milan.dima@vives.be>
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-deployment
+  namespace: pet-shelter
+  labels:
+    app: pet-shelter
+    component: backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: pet-shelter
+      component: backend
+  template:
+    metadata:
+      labels:
+        app: pet-shelter
+        component: backend
+    spec:
+      containers:
+      - name: backend
+        image: pet-shelter-backend:latest
+        imagePullPolicy: Never  # For local development
+        ports:
+        - containerPort: 5500
+        env:
+        - name: NODE_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: pet-shelter-config
+              key: NODE_ENV
+        - name: PORT
+          valueFrom:
+            configMapKeyRef:
+              name: pet-shelter-config
+              key: PORT
+        - name: MONGODB_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: pet-shelter-config
+              key: MONGODB_HOST
+        - name: MONGODB_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: pet-shelter-config
+              key: MONGODB_PORT
+        - name: MONGODB_DATABASE
+          valueFrom:
+            configMapKeyRef:
+              name: pet-shelter-config
+              key: MONGODB_DATABASE
+        - name: MONGODB_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: pet-shelter-secrets
+              key: MONGODB_USERNAME
+        - name: MONGODB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: pet-shelter-secrets
+              key: MONGODB_PASSWORD
+        - name: FRONTEND_URL
+          valueFrom:
+            configMapKeyRef:
+              name: pet-shelter-config
+              key: FRONTEND_URL
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "250m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 5500
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 5500
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+
+---
+# Backend Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service
+  namespace: pet-shelter
+  labels:
+    app: pet-shelter
+    component: backend
+spec:
+  selector:
+    app: pet-shelter
+    component: backend
+  ports:
+  - port: 5500
+    targetPort: 5500
+  type: ClusterIP

@@ -101,15 +101,31 @@ pet-shelter-app/
    - Backend API: http://localhost:5500
    - MongoDB: mongodb://admin:adminpass123@localhost:27017/petshelter
 
-> **Note:** This branch adds Docker containerization to the basic MERN stack. For Kubernetes orchestration, see the `kubernetes` branch.
+### Using Kubernetes ☸️
+
+1. **Deploy to Kubernetes:**
+   ```bash
+   ./scripts/deploy-k8s.sh
+   ```
+
+2. **Access the application:**
+   ```bash
+   # Get service URLs
+   kubectl get services -n pet-shelter
+   
+   # Port forward if needed
+   kubectl port-forward service/frontend-service 3000:80 -n pet-shelter
+   ```
+
+> **Note:** This branch adds Kubernetes orchestration to the containerized application. For Helm package management, see the `helm` branch.
 
 ## 🌍 Branch Strategy
 
 This repository uses a progressive learning approach with different branches:
 
 - **`main`** - Basic MERN stack
-- **`dockerized`** - Adds Docker containerization (you are here)
-- **`kubernetes`** - Adds Kubernetes orchestration  
+- **`dockerized`** - Adds Docker containerization
+- **`kubernetes`** - Adds Kubernetes orchestration (you are here)
 - **`helm`** - Adds Helm package management
 
 See [BRANCHING_STRATEGY.md](BRANCHING_STRATEGY.md) for detailed information.
@@ -127,6 +143,11 @@ The application supports environment-based configuration:
 - MongoDB: `mongodb://mongodb:27017/petshelter`
 - Backend: http://localhost:5500 (mapped from container)
 - Frontend: http://localhost:3000 (mapped from container)
+
+### Kubernetes
+- MongoDB: Uses ConfigMap and Secrets for connection details
+- Services communicate via Kubernetes DNS
+- Configurable through environment variables
 
 ## 📊 API Endpoints
 
@@ -153,28 +174,30 @@ The application supports environment-based configuration:
 }
 ```
 
-## 🐳 Docker Features
+## ☸️ Kubernetes Features
 
-This branch adds containerization with Docker:
+This branch adds Kubernetes orchestration:
 
-- **Multi-stage Builds:** Optimized production images
-- **Container Networking:** Services communicate via Docker network
-- **Volume Persistence:** Database data persists across container restarts
-- **Health Checks:** Built-in container health monitoring
-- **Environment Variables:** Proper configuration management
+- **Deployments:** Scalable pods for each service
+- **Services:** Internal and external service exposure
+- **ConfigMaps:** Environment-specific configuration
+- **Secrets:** Secure storage of database credentials
+- **Persistent Volumes:** Data persistence for MongoDB
+- **Health Checks:** Readiness and liveness probes
+- **Namespaces:** Resource organization and isolation
 
 ## 🐳 Next Steps
 
-Ready to learn orchestration?
+Ready to learn advanced package management?
 
-1. **Kubernetes**: Switch to `kubernetes` branch to learn orchestration
-   ```bash
-   git checkout kubernetes
-   ```
-
-2. **Helm**: Switch to `helm` branch to learn package management
+1. **Helm**: Switch to `helm` branch to learn package management
    ```bash
    git checkout helm
+   ```
+
+2. **Back to Docker**: Return to containerized version
+   ```bash
+   git checkout dockerized
    ```
 
 3. **Back to Basics**: Return to basic MERN stack
@@ -192,9 +215,11 @@ This project teaches:
 5. **Database Integration:** MongoDB with Mongoose
 6. **Docker Containerization:** Creating and managing containers
 7. **Container Orchestration:** Docker Compose for multi-container apps
-8. **Environment Management:** Configuration for different scenarios
+8. **Kubernetes Orchestration:** Pods, Services, ConfigMaps, and Secrets
+9. **Cloud-Native Patterns:** Scalability, health checks, and service discovery
+10. **Environment Management:** Configuration for different deployment scenarios
 
-> **Advanced Topics:** Kubernetes orchestration and Helm package management are covered in other branches.
+> **Advanced Topics:** Helm package management and advanced Kubernetes features are covered in the `helm` branch.
 
 ## 🛠️ Development Tips
 
