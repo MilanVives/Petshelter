@@ -1,0 +1,86 @@
+# Docker Compose Configuration for Pet Shelter App
+# Educational MERN Stack Project
+# Author: Milan Dima <milan.dima@vives.be>
+
+version: '3.8'
+
+services:
+  # MongoDB Database
+  mongodb:
+    image: mongo:7
+    container_name: pet-shelter-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: adminpass123
+      MONGO_INITDB_DATABASE: petshelter
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+      - ./mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
+    networks:
+      - pet-shelter-network
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/petshelter --quiet
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Backend API
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: pet-shelter-backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 5500
+      MONGODB_URI: mongodb://admin:adminpass123@mongodb:27017/petshelter?authSource=admin
+      FRONTEND_URL: http://localhost:3000
+    ports:
+      - "5500:5500"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - pet-shelter-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5500/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Frontend React App
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: pet-shelter-frontend
+    restart: unless-stopped
+    environment:
+      REACT_APP_API_URL: http://localhost:5500/api
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - pet-shelter-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  mongodb_data:
+    driver: local
+
+networks:
+  pet-shelter-network:
+    driver: bridge

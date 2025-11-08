@@ -89,14 +89,26 @@ pet-shelter-app/
    - Frontend: http://localhost:3000
    - Backend API: http://localhost:5500
 
-> **Note:** This is the basic MERN stack version. For containerized deployments, see the `dockerized`, `kubernetes`, and `helm` branches.
+### Using Docker Compose 🐳
+
+1. **Build and run all services:**
+   ```bash
+   ./scripts/start-docker-compose.sh
+   ```
+
+2. **Access the application:**
+   - Frontend: http://localhost:3000
+   - Backend API: http://localhost:5500
+   - MongoDB: mongodb://admin:adminpass123@localhost:27017/petshelter
+
+> **Note:** This branch adds Docker containerization to the basic MERN stack. For Kubernetes orchestration, see the `kubernetes` branch.
 
 ## 🌍 Branch Strategy
 
 This repository uses a progressive learning approach with different branches:
 
-- **`main`** - Basic MERN stack (you are here)
-- **`dockerized`** - Adds Docker containerization
+- **`main`** - Basic MERN stack
+- **`dockerized`** - Adds Docker containerization (you are here)
 - **`kubernetes`** - Adds Kubernetes orchestration  
 - **`helm`** - Adds Helm package management
 
@@ -110,6 +122,11 @@ The application supports environment-based configuration:
 - MongoDB: `mongodb://localhost:27017/petshelter`
 - Backend: http://localhost:5500
 - Frontend: http://localhost:3000
+
+### Docker Compose
+- MongoDB: `mongodb://mongodb:27017/petshelter`
+- Backend: http://localhost:5500 (mapped from container)
+- Frontend: http://localhost:3000 (mapped from container)
 
 ## 📊 API Endpoints
 
@@ -136,26 +153,34 @@ The application supports environment-based configuration:
 }
 ```
 
+## 🐳 Docker Features
+
+This branch adds containerization with Docker:
+
+- **Multi-stage Builds:** Optimized production images
+- **Container Networking:** Services communicate via Docker network
+- **Volume Persistence:** Database data persists across container restarts
+- **Health Checks:** Built-in container health monitoring
+- **Environment Variables:** Proper configuration management
+
 ## 🐳 Next Steps
 
-Ready to learn containerization and orchestration?
+Ready to learn orchestration?
 
-1. **Docker**: Switch to `dockerized` branch to learn containerization
-   ```bash
-   git checkout dockerized
-   ```
-
-2. **Kubernetes**: Switch to `kubernetes` branch to learn orchestration
+1. **Kubernetes**: Switch to `kubernetes` branch to learn orchestration
    ```bash
    git checkout kubernetes
    ```
 
-3. **Helm**: Switch to `helm` branch to learn package management
+2. **Helm**: Switch to `helm` branch to learn package management
    ```bash
    git checkout helm
    ```
 
-Each branch builds upon the previous one with additional deployment capabilities.
+3. **Back to Basics**: Return to basic MERN stack
+   ```bash
+   git checkout main
+   ```
 
 ## 📚 Learning Objectives
 
@@ -165,9 +190,11 @@ This project teaches:
 3. **Component Architecture:** React component organization
 4. **State Management:** Frontend state handling
 5. **Database Integration:** MongoDB with Mongoose
-6. **Environment Management:** Configuration for different scenarios
+6. **Docker Containerization:** Creating and managing containers
+7. **Container Orchestration:** Docker Compose for multi-container apps
+8. **Environment Management:** Configuration for different scenarios
 
-> **Advanced Topics:** Containerization, orchestration, and package management are covered in other branches.
+> **Advanced Topics:** Kubernetes orchestration and Helm package management are covered in other branches.
 
 ## 🛠️ Development Tips
 
