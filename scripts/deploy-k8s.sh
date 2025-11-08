@@ -68,15 +68,30 @@ kubectl apply -f "$BASE_DIR/k8s/mongodb-deployment.yaml"
 echo "Waiting for MongoDB to be ready..."
 echo "Checking pod status..."
 kubectl get pods -l app=pet-shelter,component=database -n pet-shelter
-echo "Waiting for pod to be ready (timeout: 5 minutes)..."
-kubectl wait --for=condition=ready pod -l app=pet-shelter,component=database -n pet-shelter --timeout=300s
+
+# Wait for pod to exist first
+echo "Waiting for MongoDB pod to be created..."
+kubectl wait --for=condition=PodScheduled pod -l app=pet-shelter,component=database -n pet-shelter --timeout=60s
+
+# Check pod status before waiting for ready
+echo "Current pod status:"
+kubectl get pods -l app=pet-shelter,component=database -n pet-shelter -o wide
+
+# Wait for pod to be ready
+echo "Waiting for pod to be ready (timeout: 10 minutes)..."
+kubectl wait --for=condition=ready pod -l app=pet-shelter,component=database -n pet-shelter --timeout=600s
 
 # Show MongoDB logs if still having issues
 if [ $? -ne 0 ]; then
-    echo "❌ MongoDB failed to become ready. Showing logs:"
-    kubectl logs -l app=pet-shelter,component=database -n pet-shelter --tail=50
+    echo "❌ MongoDB failed to become ready. Showing detailed status:"
+    kubectl describe pods -l app=pet-shelter,component=database -n pet-shelter
+    echo ""
+    echo "MongoDB logs:"
+    kubectl logs -l app=pet-shelter,component=database -n pet-shelter --tail=100
     exit 1
 fi
+
+echo "✅ MongoDB is ready!"
 
 # Deploy Backend
 echo "Deploying Backend..."
@@ -84,7 +99,23 @@ kubectl apply -f "$BASE_DIR/k8s/backend-deployment.yaml"
 
 # Wait for Backend to be ready
 echo "Waiting for Backend to be ready..."
-kubectl wait --for=condition=ready pod -l app=pet-shelter,component=backend -n pet-shelter --timeout=300s
+echo "Checking backend pod status..."
+kubectl get pods -l app=pet-shelter,component=backend -n pet-shelter -o wide
+
+echo "Waiting for backend pod to be ready (timeout: 10 minutes)..."
+kubectl wait --for=condition=ready pod -l app=pet-shelter,component=backend -n pet-shelter --timeout=600s
+
+# Show Backend logs if still having issues
+if [ $? -ne 0 ]; then
+    echo "❌ Backend failed to become ready. Showing detailed status:"
+    kubectl describe pods -l app=pet-shelter,component=backend -n pet-shelter
+    echo ""
+    echo "Backend logs:"
+    kubectl logs -l app=pet-shelter,component=backend -n pet-shelter --tail=100
+    exit 1
+fi
+
+echo "✅ Backend is ready!"
 
 # Deploy Frontend
 echo "Deploying Frontend..."

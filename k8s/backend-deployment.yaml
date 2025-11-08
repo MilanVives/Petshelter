@@ -11,7 +11,7 @@ metadata:
     app: pet-shelter
     component: backend
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
       app: pet-shelter
@@ -71,26 +71,26 @@ spec:
               key: FRONTEND_URL
         resources:
           requests:
-            memory: "128Mi"
+            memory: "256Mi"
             cpu: "100m"
           limits:
-            memory: "256Mi"
-            cpu: "250m"
+            memory: "512Mi"
+            cpu: "500m"
         livenessProbe:
+          httpGet:
+            path: /health
+            port: 5500
+          initialDelaySeconds: 60
+          periodSeconds: 15
+          timeoutSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
           httpGet:
             path: /health
             port: 5500
           initialDelaySeconds: 30
           periodSeconds: 10
           timeoutSeconds: 5
-          failureThreshold: 3
-        readinessProbe:
-          httpGet:
-            path: /health
-            port: 5500
-          initialDelaySeconds: 10
-          periodSeconds: 5
-          timeoutSeconds: 3
           failureThreshold: 3
 
 ---
