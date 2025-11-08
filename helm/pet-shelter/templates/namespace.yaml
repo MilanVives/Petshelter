@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ include "pet-shelter.namespace" . }}
+  labels:
+    {{- include "pet-shelter.labels" . | nindent 4 }}
+    purpose: educational
+    university: {{ .Values.education.university | quote }}
+    course: {{ .Values.education.course | quote }}
+    instructor: {{ .Values.education.instructor | quote }}
+  annotations:
+    contact: {{ .Values.education.email }}
+    description: "Pet Shelter MERN Stack - Educational Kubernetes Application"

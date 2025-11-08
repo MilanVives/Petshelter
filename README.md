@@ -101,23 +101,23 @@ pet-shelter-app/
    - Backend API: http://localhost:5500
    - MongoDB: mongodb://admin:adminpass123@localhost:27017/petshelter
 
-### Using Kubernetes ☸️
+### Using Helm ⎈
 
-1. **Deploy to Kubernetes:**
+1. **Deploy with Helm:**
    ```bash
-   ./scripts/deploy-k8s.sh
+   ./scripts/deploy-helm.sh
    ```
 
 2. **Access the application:**
    ```bash
-   # Get service URLs
-   kubectl get services -n pet-shelter
+   # Get release status
+   helm status pet-shelter -n pet-shelter-ns
    
    # Port forward if needed
-   kubectl port-forward service/frontend-service 3000:80 -n pet-shelter
+   kubectl port-forward service/pet-shelter-frontend 3000:80 -n pet-shelter-ns
    ```
 
-> **Note:** This branch adds Kubernetes orchestration to the containerized application. For Helm package management, see the `helm` branch.
+> **Note:** This branch adds Helm package management to the Kubernetes orchestration, providing templated deployments and release management.
 
 ## 🌍 Branch Strategy
 
@@ -125,8 +125,8 @@ This repository uses a progressive learning approach with different branches:
 
 - **`main`** - Basic MERN stack
 - **`dockerized`** - Adds Docker containerization
-- **`kubernetes`** - Adds Kubernetes orchestration (you are here)
-- **`helm`** - Adds Helm package management
+- **`kubernetes`** - Adds Kubernetes orchestration
+- **`helm`** - Adds Helm package management (you are here)
 
 See [BRANCHING_STRATEGY.md](BRANCHING_STRATEGY.md) for detailed information.
 
@@ -148,6 +148,12 @@ The application supports environment-based configuration:
 - MongoDB: Uses ConfigMap and Secrets for connection details
 - Services communicate via Kubernetes DNS
 - Configurable through environment variables
+
+### Helm
+- Values-driven configuration management
+- Environment-specific value files
+- Template-based resource generation
+- Release lifecycle management
 
 ## 📊 API Endpoints
 
@@ -174,36 +180,33 @@ The application supports environment-based configuration:
 }
 ```
 
-## ☸️ Kubernetes Features
+## ⎈ Helm Features
 
-This branch adds Kubernetes orchestration:
+This branch adds Helm package management:
 
-- **Deployments:** Scalable pods for each service
-- **Services:** Internal and external service exposure
-- **ConfigMaps:** Environment-specific configuration
-- **Secrets:** Secure storage of database credentials
-- **Persistent Volumes:** Data persistence for MongoDB
-- **Health Checks:** Readiness and liveness probes
-- **Namespaces:** Resource organization and isolation
+- **Chart Templates:** Reusable Kubernetes resource templates
+- **Values Management:** Environment-specific configuration
+- **Release Management:** Version control for deployments
+- **Dependencies:** Chart dependency management
+- **Hooks:** Lifecycle management for deployments
+- **Testing:** Built-in chart testing capabilities
+- **Packaging:** Distributable application packages
 
 ## 🐳 Next Steps
 
-Ready to learn advanced package management?
+Congratulations! You've completed the full learning path:
 
-1. **Helm**: Switch to `helm` branch to learn package management
+1. **Review**: Explore all branches to reinforce learning
    ```bash
-   git checkout helm
+   git checkout main      # Basic MERN stack
+   git checkout dockerized   # + Docker
+   git checkout kubernetes   # + Kubernetes
+   git checkout helm         # + Helm (current)
    ```
 
-2. **Back to Docker**: Return to containerized version
-   ```bash
-   git checkout dockerized
-   ```
-
-3. **Back to Basics**: Return to basic MERN stack
-   ```bash
-   git checkout main
-   ```
+2. **Experiment**: Try customizing the Helm values
+3. **Extend**: Add monitoring, logging, or CI/CD
+4. **Apply**: Use these patterns in your own projects
 
 ## 📚 Learning Objectives
 
@@ -217,9 +220,11 @@ This project teaches:
 7. **Container Orchestration:** Docker Compose for multi-container apps
 8. **Kubernetes Orchestration:** Pods, Services, ConfigMaps, and Secrets
 9. **Cloud-Native Patterns:** Scalability, health checks, and service discovery
-10. **Environment Management:** Configuration for different deployment scenarios
+10. **Helm Package Management:** Chart templating and release management
+11. **Production Deployments:** Enterprise-grade deployment patterns
+12. **Environment Management:** Configuration for all deployment scenarios
 
-> **Advanced Topics:** Helm package management and advanced Kubernetes features are covered in the `helm` branch.
+> **Complete Learning Path:** This branch represents the culmination of the educational journey from basic development to production-ready deployments.
 
 ## 🛠️ Development Tips
 
