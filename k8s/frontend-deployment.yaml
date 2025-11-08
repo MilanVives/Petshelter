@@ -24,7 +24,7 @@ spec:
     spec:
       containers:
       - name: frontend
-        image: pet-shelter-frontend:latest
+        image: pet-shelter-frontend:v1.1
         imagePullPolicy: Never  # For local development
         ports:
         - containerPort: 80

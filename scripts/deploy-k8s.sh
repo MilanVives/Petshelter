@@ -46,6 +46,13 @@ echo "Building frontend image..."
 cd "$BASE_DIR/frontend"
 docker build -t pet-shelter-frontend:latest .
 
+# Load images into Minikube (if using Minikube)
+if kubectl config current-context | grep -q minikube; then
+    echo "Loading images into Minikube..."
+    minikube image load pet-shelter-backend:latest
+    minikube image load pet-shelter-frontend:latest
+fi
+
 # Return to script directory
 cd "$BASE_DIR/scripts" 2>/dev/null || cd "$BASE_DIR"
 
