@@ -5,6 +5,9 @@
 # Use official Node.js runtime as base image
 FROM node:18-alpine
 
+# Install curl for health checks
+RUN apk add --no-cache curl
+
 # Set working directory in container
 WORKDIR /app
 
@@ -15,8 +18,8 @@ RUN addgroup -g 1001 -S nodejs && \
 # Copy package files
 COPY package*.json ./
 
-# Install dependencies
-RUN npm ci --only=production && \
+# Install dependencies (including dev dependencies for nodemon)
+RUN npm ci && \
     npm cache clean --force
 
 # Copy application source code
@@ -29,9 +32,9 @@ USER nodejs
 # Expose port
 EXPOSE 5500
 
-# Health check
+# Health check using curl
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD node -e "require('http').get('http://localhost:5500/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1) })"
+  CMD curl -f http://localhost:5500/health || exit 1
 
 # Start the application
 CMD ["npm", "start"]

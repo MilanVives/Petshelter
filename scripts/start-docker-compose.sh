@@ -46,11 +46,11 @@ timeout 60 bash -c 'until docker logs pet-shelter-mongodb 2>&1 | grep -q "Waitin
 
 # Wait for Backend to be healthy
 echo "Waiting for Backend API..."
-timeout 60 bash -c 'until curl -s http://localhost:5500/health > /dev/null; do sleep 2; done'
+timeout 120 bash -c 'until curl -s http://localhost:5500/health > /dev/null; do sleep 5; done'
 
 # Wait for Frontend to be ready
 echo "Waiting for Frontend..."
-timeout 30 bash -c 'until curl -s http://localhost:3000 > /dev/null; do sleep 2; done'
+timeout 60 bash -c 'until curl -s http://localhost:3000 > /dev/null; do sleep 5; done'
 
 echo ""
 echo "✅ Dockerized Application Started!"
