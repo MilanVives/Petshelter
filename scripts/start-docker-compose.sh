@@ -26,7 +26,20 @@ if ! command -v docker-compose &> /dev/null && ! docker compose version &> /dev/
 fi
 
 echo "🏗️  Building and starting containers..."
-cd docker
+
+# Navigate to the docker directory - check if we're already in project root or docker dir
+if [ -f "docker-compose.yml" ]; then
+    # Already in docker directory
+    echo "✅ Running from docker directory"
+elif [ -d "docker" ] && [ -f "docker/docker-compose.yml" ]; then
+    # In project root, need to cd to docker
+    echo "📁 Navigating to docker directory..."
+    cd docker
+else
+    echo "❌ Cannot find docker-compose.yml file"
+    echo "Please run this script from the project root or docker directory"
+    exit 1
+fi
 
 # Use docker-compose or docker compose based on availability
 if command -v docker-compose &> /dev/null; then
@@ -40,17 +53,45 @@ $COMPOSE_CMD up --build -d
 
 echo "⏳ Waiting for services to be ready..."
 
-# Wait for MongoDB to be healthy
+# Function to wait for a service with a simple retry mechanism
+wait_for_service() {
+    local url=$1
+    local service_name=$2
+    local max_attempts=30
+    local attempt=1
+    
+    echo "Waiting for $service_name..."
+    while [ $attempt -le $max_attempts ]; do
+        if curl -s "$url" > /dev/null 2>&1; then
+            echo "✅ $service_name is ready!"
+            return 0
+        fi
+        echo "⏺️  Attempt $attempt/$max_attempts - $service_name not ready yet..."
+        sleep 3
+        attempt=$((attempt + 1))
+    done
+    echo "⚠️  $service_name took longer than expected to start"
+    return 1
+}
+
+# Wait for MongoDB (check container logs)
 echo "Waiting for MongoDB..."
-timeout 60 bash -c 'until docker logs pet-shelter-mongodb 2>&1 | grep -q "Waiting for connections"; do sleep 2; done'
+attempt=1
+while [ $attempt -le 20 ]; do
+    if docker logs pet-shelter-mongodb 2>&1 | grep -q "Waiting for connections"; then
+        echo "✅ MongoDB is ready!"
+        break
+    fi
+    echo "⏺️  Attempt $attempt/20 - MongoDB not ready yet..."
+    sleep 3
+    attempt=$((attempt + 1))
+done
 
 # Wait for Backend to be healthy
-echo "Waiting for Backend API..."
-timeout 120 bash -c 'until curl -s http://localhost:5500/health > /dev/null; do sleep 5; done'
+wait_for_service "http://localhost:5500/health" "Backend API"
 
 # Wait for Frontend to be ready
-echo "Waiting for Frontend..."
-timeout 60 bash -c 'until curl -s http://localhost:3000 > /dev/null; do sleep 5; done'
+wait_for_service "http://localhost:3000" "Frontend"
 
 echo ""
 echo "✅ Dockerized Application Started!"

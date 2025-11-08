@@ -57,7 +57,20 @@ echo -e "${GREEN}✅ Docker Compose available: $COMPOSE_CMD${NC}"
 
 # Test configuration validity
 echo -e "${BLUE}🔍 Testing Docker Compose configuration...${NC}"
-cd docker
+
+# Navigate to the docker directory - check if we're already in project root or docker dir
+if [ -f "docker-compose.yml" ]; then
+    # Already in docker directory
+    echo "✅ Running from docker directory"
+elif [ -d "docker" ] && [ -f "docker/docker-compose.yml" ]; then
+    # In project root, need to cd to docker
+    echo "📁 Navigating to docker directory..."
+    cd docker
+else
+    echo -e "${RED}❌ Cannot find docker-compose.yml file${NC}"
+    echo "Please run this script from the project root or docker directory"
+    exit 1
+fi
 if ! $COMPOSE_CMD config --quiet; then
     echo -e "${RED}❌ Docker Compose configuration invalid${NC}"
     exit 1
