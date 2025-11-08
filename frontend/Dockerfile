@@ -9,9 +9,9 @@ FROM node:18-alpine as build
 WORKDIR /app
 
 # Copy package files
-COPY package*.json ./
+COPY package.json ./
 
-# Install dependencies
+# Install dependencies (create package-lock.json if needed)
 RUN npm install
 
 # Copy source code
