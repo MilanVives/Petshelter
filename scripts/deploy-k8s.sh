@@ -26,10 +26,10 @@ echo "📦 Building Docker images..."
 # Determine base directory - check if we're in scripts dir or project root
 if [ -d "backend" ] && [ -d "frontend" ]; then
     # Running from project root
-    BASE_DIR="."
+    BASE_DIR="$PWD"
 elif [ -d "../backend" ] && [ -d "../frontend" ]; then
     # Running from scripts directory
-    BASE_DIR=".."
+    BASE_DIR="$PWD/.."
 else
     echo "❌ Cannot find backend and frontend directories"
     echo "Please run this script from project root or scripts directory"
@@ -66,7 +66,17 @@ kubectl apply -f "$BASE_DIR/k8s/mongodb-deployment.yaml"
 
 # Wait for MongoDB to be ready
 echo "Waiting for MongoDB to be ready..."
-kubectl wait --for=condition=ready pod -l component=database -n pet-shelter --timeout=300s
+echo "Checking pod status..."
+kubectl get pods -l app=pet-shelter,component=database -n pet-shelter
+echo "Waiting for pod to be ready (timeout: 5 minutes)..."
+kubectl wait --for=condition=ready pod -l app=pet-shelter,component=database -n pet-shelter --timeout=300s
+
+# Show MongoDB logs if still having issues
+if [ $? -ne 0 ]; then
+    echo "❌ MongoDB failed to become ready. Showing logs:"
+    kubectl logs -l app=pet-shelter,component=database -n pet-shelter --tail=50
+    exit 1
+fi
 
 # Deploy Backend
 echo "Deploying Backend..."
@@ -74,7 +84,7 @@ kubectl apply -f "$BASE_DIR/k8s/backend-deployment.yaml"
 
 # Wait for Backend to be ready
 echo "Waiting for Backend to be ready..."
-kubectl wait --for=condition=ready pod -l component=backend -n pet-shelter --timeout=300s
+kubectl wait --for=condition=ready pod -l app=pet-shelter,component=backend -n pet-shelter --timeout=300s
 
 # Deploy Frontend
 echo "Deploying Frontend..."
@@ -82,7 +92,7 @@ kubectl apply -f "$BASE_DIR/k8s/frontend-deployment.yaml"
 
 # Wait for Frontend to be ready
 echo "Waiting for Frontend to be ready..."
-kubectl wait --for=condition=ready pod -l component=frontend -n pet-shelter --timeout=300s
+kubectl wait --for=condition=ready pod -l app=pet-shelter,component=frontend -n pet-shelter --timeout=300s
 
 # Optional: Apply Ingress
 if [ -f "$BASE_DIR/k8s/ingress.yaml" ]; then
