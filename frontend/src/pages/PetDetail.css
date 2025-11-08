@@ -1,0 +1,453 @@
+/* Pet Detail Page Styles */
+
+.pet-detail {
+  padding: 2rem 0;
+}
+
+.breadcrumb {
+  margin-bottom: 2rem;
+  font-size: 0.95rem;
+  color: #64748b;
+}
+
+.breadcrumb a {
+  color: #4785ff;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.breadcrumb span:not(:last-child) {
+  margin: 0 0.5rem;
+}
+
+.pet-detail-content {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 3rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Pet Image Section */
+.pet-image-section {
+  position: sticky;
+  top: 100px;
+  height: fit-content;
+}
+
+.pet-image {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  background: white;
+}
+
+.pet-image img {
+  width: 100%;
+  height: 500px;
+  object-fit: cover;
+  display: block;
+}
+
+.adoption-banner {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  right: 20px;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+  padding: 1rem;
+  border-radius: 15px;
+  text-align: center;
+  font-weight: bold;
+  font-size: 1.2rem;
+  box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
+}
+
+/* Pet Information Section */
+.pet-info-section {
+  background: white;
+  border-radius: 20px;
+  padding: 2.5rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.pet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+.pet-header h1 {
+  font-size: 3rem;
+  color: #1e293b;
+  margin: 0;
+  font-weight: bold;
+}
+
+.pet-actions {
+  display: flex;
+  gap: 0.8rem;
+}
+
+.edit-button, .delete-button {
+  padding: 0.8rem 1.2rem;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.edit-button {
+  background: #f59e0b;
+  color: white;
+}
+
+.edit-button:hover {
+  background: #d97706;
+  transform: translateY(-2px);
+}
+
+.delete-button {
+  background: #ef4444;
+  color: white;
+}
+
+.delete-button:hover {
+  background: #dc2626;
+  transform: translateY(-2px);
+}
+
+/* Basic Information */
+.pet-basic-info {
+  margin-bottom: 2.5rem;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.info-item:last-child {
+  border-bottom: none;
+}
+
+.info-item .label {
+  font-weight: 600;
+  color: #374151;
+  width: 120px;
+  flex-shrink: 0;
+}
+
+.info-item .value {
+  color: #1e293b;
+  font-size: 1.05rem;
+}
+
+.status {
+  padding: 0.4rem 1rem;
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.status.available {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status.adopted {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+/* Description Section */
+.pet-description {
+  margin-bottom: 2.5rem;
+  padding: 1.5rem;
+  background: #f8fafc;
+  border-radius: 15px;
+}
+
+.pet-description h3 {
+  color: #4785ff;
+  margin-bottom: 1rem;
+  font-size: 1.3rem;
+}
+
+.pet-description p {
+  color: #475569;
+  line-height: 1.7;
+  font-size: 1.05rem;
+  margin: 0;
+}
+
+/* Medical Information */
+.medical-info {
+  margin-bottom: 2.5rem;
+  padding: 1.5rem;
+  background: #f0f9ff;
+  border-radius: 15px;
+  border: 1px solid #e0f2fe;
+}
+
+.medical-info h3 {
+  color: #0c4a6e;
+  margin-bottom: 1.5rem;
+  font-size: 1.3rem;
+}
+
+.medical-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.medical-item {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.8rem;
+  background: white;
+  border-radius: 10px;
+  font-weight: 500;
+  color: #374151;
+}
+
+.medical-icon {
+  font-size: 1.2rem;
+}
+
+.medical-notes {
+  padding-top: 1rem;
+  border-top: 1px solid #e0f2fe;
+}
+
+.medical-notes h4 {
+  color: #0c4a6e;
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+}
+
+.medical-notes p {
+  color: #475569;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Shelter Information */
+.shelter-info {
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  background: #fefce8;
+  border-radius: 15px;
+  border: 1px solid #fde047;
+}
+
+.shelter-info h3 {
+  color: #854d0e;
+  margin-bottom: 1.5rem;
+  font-size: 1.3rem;
+}
+
+/* Detail Actions */
+.detail-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 2rem;
+  border-top: 2px solid #e5e7eb;
+}
+
+.back-button {
+  background: #64748b;
+  color: white;
+  text-decoration: none;
+  padding: 0.8rem 1.5rem;
+  border-radius: 10px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.back-button:hover {
+  background: #475569;
+  transform: translateY(-2px);
+}
+
+.adoption-cta {
+  text-align: right;
+  flex: 1;
+  margin-left: 2rem;
+}
+
+.adoption-cta p {
+  margin: 0.3rem 0;
+  color: #64748b;
+}
+
+.adoption-cta p:first-child {
+  color: #4785ff;
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+/* Loading and Error States */
+.loading, .error {
+  text-align: center;
+  padding: 4rem 2rem;
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid #e5e7eb;
+  border-top: 4px solid #4785ff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 1rem;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.error h2 {
+  color: #ef4444;
+  margin-bottom: 1rem;
+  font-size: 2rem;
+}
+
+.error p {
+  color: #64748b;
+  font-size: 1.1rem;
+  margin-bottom: 2rem;
+}
+
+.error-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.retry-button {
+  background: #4785ff;
+  color: white;
+  border: none;
+  padding: 0.8rem 1.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.3s ease;
+}
+
+.retry-button:hover {
+  background: #3b82f6;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+  .pet-detail-content {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .pet-image-section {
+    position: static;
+  }
+
+  .pet-image img {
+    height: 300px;
+  }
+
+  .pet-info-section {
+    padding: 2rem;
+  }
+
+  .pet-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .pet-header h1 {
+    font-size: 2.5rem;
+  }
+
+  .pet-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .detail-actions {
+    flex-direction: column;
+    gap: 1.5rem;
+    text-align: center;
+  }
+
+  .adoption-cta {
+    margin-left: 0;
+    text-align: center;
+  }
+
+  .medical-items {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .pet-detail {
+    padding: 1rem 0;
+  }
+
+  .container {
+    padding: 0 0.5rem;
+  }
+
+  .pet-info-section {
+    padding: 1.5rem;
+  }
+
+  .pet-header h1 {
+    font-size: 2rem;
+  }
+
+  .pet-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .edit-button, .delete-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .info-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+  }
+
+  .info-item .label {
+    width: auto;
+    font-size: 0.9rem;
+    color: #64748b;
+  }
+}
