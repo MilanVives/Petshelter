@@ -19,7 +19,7 @@ RUN addgroup -g 1001 -S nodejs && \
 COPY package.json ./
 
 # Install dependencies (including dev dependencies for nodemon)
-RUN npm ci && \
+RUN npm install && \
     npm cache clean --force
 
 # Copy application source code
